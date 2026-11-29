@@ -93,5 +93,5 @@ ax.set_ylim(-0.5, 47.5)
 ax.set_aspect("equal")
 ax.axis("off")
 plt.tight_layout()
-plt.savefig("shot_heatmap.png", dpi=150)
+plt.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "shot_heatmap.png"), dpi=150)
 plt.show()   # opens the heatmap in a window
