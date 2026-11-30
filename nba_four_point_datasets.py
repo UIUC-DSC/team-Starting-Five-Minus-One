@@ -8,7 +8,7 @@ and recompute shooting percentages and points per shot.
 
 Source: dataset2_top50_3pm_summary.csv (top 50 3PM per season, 2021-22 to 2025-26).
 Its distance bins (22-24, 25-27, 28-29, 30+) sum exactly to 3PM/3PA; heaves are
-tracked separately and are not part of those totals.
+removed before anything is computed
 """
 import pandas as pd
 
@@ -22,10 +22,12 @@ summary = pd.read_csv("dataset2_top50_3pm_summary.csv")
 
 def add_four_point_columns(d: pd.DataFrame) -> pd.DataFrame:
     d = d.copy()
+    d["3PM"] = d["3PM"] - d["Heaves 3PM"]
+    d["3PA"] = d["3PA"] - d["Heaves 3PA"]
 
     # Shots in the new 4-point range (30+ ft)
-    d["4PM"] = d["30+ ft 3PM"]
-    d["4PA"] = d["30+ ft 3PA"]
+    d["4PM"] = d["30+ ft 3PM"] - d["Heaves 3PM"]
+    d["4PA"] = d["30+ ft 3PA"] - d["Heaves 3PA"]
     d["4P Misses"] = d["4PA"] - d["4PM"]
     d["4P%"] = (d["4PM"] / d["4PA"]).where(d["4PA"] > 0)
     d["4PA Share"] = d["4PA"] / d["3PA"]  # fraction of current threes that become fours
@@ -74,7 +76,7 @@ df = add_four_point_columns(summary)[["Season", "Player ID", "Player", "Team", "
 career_counts = summary.groupby(["Player ID", "Player"], as_index=False).agg(
     Seasons=("Season", "nunique"),
     GP=("GP", "sum"),
-    **{c: (c, "sum") for c in ["3PM", "3PA", "30+ ft 3PM", "30+ ft 3PA"]},
+    **{c: (c, "sum") for c in ["3PM", "3PA", "30+ ft 3PM", "30+ ft 3PA", "Heaves 3PM", "Heaves 3PA"]},
 )
 career = add_four_point_columns(career_counts)[["Player", "Seasons", "GP"] + OUTPUT_COLS]
 
@@ -102,5 +104,5 @@ if __name__ == "__main__":
     print(career["4PT Verdict"].value_counts().to_string())
 
     print("\nLeague-wide (all top-50 player-seasons):")
-    tot = add_four_point_columns(summary[["3PM", "3PA", "30+ ft 3PM", "30+ ft 3PA"]].sum().to_frame().T)
+    tot = add_four_point_columns(summary[["3PM", "3PA", "30+ ft 3PM", "30+ ft 3PA", "Heaves 3PM", "Heaves 3PA"]].sum().to_frame().T)
     print(tot[OUTPUT_COLS].to_string(index=False, formatters=fmt))

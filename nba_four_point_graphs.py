@@ -62,7 +62,7 @@ for _, r in q[q["Player"].isin(to_label)].iterrows():
 pct(ax.xaxis)
 pct(ax.yaxis)
 ax.set_xlabel("Adjusted 3P% (3-pointers inside 30 ft)")
-ax.set_ylabel("4P% (shots from 30+ ft)")
+ax.set_ylabel("4P% (shots from 30+ ft, heaves excluded)")
 ax.set_title("Would a 4-point line help these shooters?\n"
              "Above the line, a 30+ ft shot is worth more than their 3-pointer. Dot size = 4PA (2021-22 to 2025-26).",
              loc="left", fontsize=11, color=INK)
